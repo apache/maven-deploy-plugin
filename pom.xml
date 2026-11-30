@@ -76,7 +76,7 @@ under the License.
     <mavenVersion>4.0.0-rc-7</mavenVersion>
 
     <mavenResolverVersion>2.0.26</mavenResolverVersion>
-    <mockitoVersion>5.24.0</mockitoVersion>
+    <mockitoVersion>5.25.0</mockitoVersion>
     <slf4jVersion>2.0.20</slf4jVersion>
     <version.plexus-xml>4.0.3</version.plexus-xml>
     <version.maven-plugin-tools>4.0.0-beta-2</version.maven-plugin-tools>
