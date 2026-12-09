@@ -291,7 +291,7 @@ public class DeployMojo extends AbstractDeployMojo {
 
             List<MavenProject> allProjectsUsingPlugin = getAllProjectsUsingPlugin();
 
-            if (allProjectsMarked(allProjectsUsingPlugin)) {
+            if (allProjectsMarked(allProjectsUsingPlugin) && hasDeferredProjects(allProjectsUsingPlugin)) {
                 deployAllAtOnce(allProjectsUsingPlugin);
             } else if (state == State.TO_BE_DEPLOYED) {
                 getLog().info("Deferring deploy for " + project.getGroupId() + ":" + project.getArtifactId() + ":"
@@ -374,6 +374,16 @@ public class DeployMojo extends AbstractDeployMojo {
             }
         }
         return true;
+    }
+
+    private boolean hasDeferredProjects(List<MavenProject> allProjectsUsingPlugin) {
+        for (MavenProject reactorProject : allProjectsUsingPlugin) {
+            Map<String, Object> pluginContext = session.getPluginContext(pluginDescriptor, reactorProject);
+            if (getState(pluginContext) == State.TO_BE_DEPLOYED) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private List<MavenProject> getAllProjectsUsingPlugin() {
