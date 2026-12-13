@@ -25,6 +25,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -344,7 +346,7 @@ class DeployFileMojoTest {
                 + "<groupId>org.apache.maven.plugins.deploy.its</groupId><artifactId>mdeploy178</artifactId>"
                 + "<version>1.0</version><url>https://issues.apache.org/jira/browse/MDEPLOY-178</url></project>";
         createJar(
-                new File(getBasedir(), "target/mdeploy178-1.0.jar"),
+                Paths.get(getBasedir(), "target/mdeploy178-1.0.jar"),
                 "META-INF/maven/org.apache.maven.plugins.deploy.its/mdeploy178/pom.xml",
                 pomXml);
 
@@ -427,10 +429,10 @@ class DeployFileMojoTest {
     @InjectMojo(goal = "deploy-file", pom = "plugin-config.xml")
     @Basedir("/unit/deploy-file-sources-javadoc")
     void testDeploySourcesAndJavadoc(DeployFileMojo mojo) throws Exception {
-        File target = new File(getBasedir(), "target");
-        createJar(new File(target, "test-1.0.jar"), "a.txt", "main");
-        createJar(new File(target, "test-1.0-sources.jar"), "a.txt", "sources");
-        createJar(new File(target, "test-1.0-javadoc.jar"), "a.txt", "javadoc");
+        Path target = Paths.get(getBasedir(), "target");
+        createJar(target.resolve("test-1.0.jar"), "a.txt", "main");
+        createJar(target.resolve("test-1.0-sources.jar"), "a.txt", "sources");
+        createJar(target.resolve("test-1.0-javadoc.jar"), "a.txt", "javadoc");
 
         mojo.execute();
 
@@ -444,10 +446,10 @@ class DeployFileMojoTest {
     @Basedir("/unit/deploy-file-sources-javadoc")
     @MojoParameter(name = "version", value = "1.0-SNAPSHOT")
     void testDeploySnapshotSourcesAndJavadoc(DeployFileMojo mojo) throws Exception {
-        File target = new File(getBasedir(), "target");
-        createJar(new File(target, "test-1.0.jar"), "a.txt", "main");
-        createJar(new File(target, "test-1.0-sources.jar"), "a.txt", "sources");
-        createJar(new File(target, "test-1.0-javadoc.jar"), "a.txt", "javadoc");
+        Path target = Paths.get(getBasedir(), "target");
+        createJar(target.resolve("test-1.0.jar"), "a.txt", "main");
+        createJar(target.resolve("test-1.0-sources.jar"), "a.txt", "sources");
+        createJar(target.resolve("test-1.0-javadoc.jar"), "a.txt", "javadoc");
 
         mojo.execute();
 
@@ -463,7 +465,7 @@ class DeployFileMojoTest {
 
     /** The skip mode and the version are bound by {@code @MojoParameter}, as a POM would configure them. */
     private void assertSkip(DeployFileMojo mojo, String version, boolean deployed) throws Exception {
-        createJar(new File(getBasedir(), "target/deployfile-skip.jar"), "a.txt", "content");
+        createJar(Paths.get(getBasedir(), "target/deployfile-skip.jar"), "a.txt", "content");
 
         mojo.execute();
 
@@ -501,9 +503,9 @@ class DeployFileMojoTest {
         }
     }
 
-    private static void createJar(File jar, String entry, String content) throws IOException {
-        jar.getParentFile().mkdirs();
-        try (OutputStream out = Files.newOutputStream(jar.toPath());
+    private static void createJar(Path jar, String entry, String content) throws IOException {
+        Files.createDirectories(jar.getParent());
+        try (OutputStream out = Files.newOutputStream(jar);
                 JarOutputStream jos = new JarOutputStream(out)) {
             jos.putNextEntry(new JarEntry(entry));
             jos.write(content.getBytes(StandardCharsets.UTF_8));
