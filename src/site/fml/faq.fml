@@ -56,7 +56,9 @@ under the License.
        </p>
        <p>
          Then you need to place the commons-net jar in
-         <code>%M2_HOME%/lib</code>.
+         <code>%M2_HOME%/lib</code>. With wagon-ftp 3.6.0 or later, also place the commons-io jar there, which the
+         commons-net version it uses needs. Without commons-net, wagon-ftp 3.6.0 or later does not report the missing
+         class, but fails with <i>"Cannot access ftp://... using the registered transporter factories"</i>.
        </p>
      </answer>
    </faq>
