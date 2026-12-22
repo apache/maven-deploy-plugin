@@ -52,7 +52,7 @@ In order to deploy artifacts using FTP you must first specify the use of an FTP 
       <extension>
         <groupId>org.apache.maven.wagon</groupId>
          <artifactId>wagon-ftp</artifactId>
-         <version>1.0-beta-6</version>
+         <version>3.6.0</version>
       </extension>
     </extensions>
   </build>
