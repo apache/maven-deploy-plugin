@@ -18,7 +18,7 @@
  */
 
 def expectedDeploys = [
-    'org/apache/maven/its/mdeploy-170/configperproject/1.0/configperproject-1.0.pom',
+    'org/apache/maven/its/mdeploy-202/configperproject/1.0/configperproject-1.0.pom',
     'org/apache/maven/plugins/deploy/it/org.eclipse.equinox.common/1.0/org.eclipse.equinox.common-1.0-sources.jar',
     'org/apache/maven/plugins/deploy/it/org.eclipse.equinox.common/1.0/org.eclipse.equinox.common-1.0.jar',
     'org/apache/maven/plugins/deploy/it/org.eclipse.equinox.common/1.0/org.eclipse.equinox.common-1.0.pom',
