@@ -42,8 +42,11 @@ import org.apache.maven.artifact.DefaultArtifact;
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.bridge.MavenRepositorySystem;
 import org.apache.maven.execution.MavenSession;
+import org.apache.maven.model.Plugin;
+import org.apache.maven.model.PluginExecution;
 import org.apache.maven.model.Repository;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.logging.Log;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.MavenProjectHelper;
 import org.eclipse.aether.repository.RemoteRepository;
@@ -60,6 +63,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -193,6 +202,45 @@ class DeployMojoTest {
         assertEquals(expectedFiles.size(), fileList.size());
 
         assertEquals(0, getSizeOfExpectedFiles(fileList, expectedFiles));
+    }
+
+    @Test
+    @InjectMojo(goal = "deploy")
+    void testImmediateDeployDoesNotReportAlreadyDeployed(DeployMojo mojo) throws Exception {
+        configureSingleProjectReactor(mojo);
+        Log log = mock(Log.class);
+        mojo.setLog(log);
+        setProjectArtifact(mavenProject, "jar");
+
+        mojo.execute();
+
+        verify(log, never()).info(startsWith("Skipping already-deployed "));
+    }
+
+    @Test
+    @InjectMojo(goal = "deploy")
+    @MojoParameter(name = "deployAtEnd", value = "true")
+    void testDeferredDeployStillDeploys(DeployMojo mojo) throws Exception {
+        configureSingleProjectReactor(mojo);
+        setProjectArtifact(mavenProject, "jar");
+
+        mojo.execute();
+
+        assertTrue(new File(remoteRepo, GA_PATH + "1.0-SNAPSHOT").isDirectory());
+    }
+
+    private void configureSingleProjectReactor(DeployMojo mojo) throws IllegalAccessException {
+        PluginExecution execution = new PluginExecution();
+        execution.setPhase("deploy");
+        execution.addGoal("deploy");
+        Plugin deployPlugin = new Plugin();
+        deployPlugin.setGroupId("org.apache.maven.plugins");
+        deployPlugin.setArtifactId("maven-deploy-plugin");
+        deployPlugin.addExecution(execution);
+        mavenProject.getBuild().addPlugin(deployPlugin);
+        setVariableValueToObject(mojo, "reactorProjects", Collections.singletonList(mavenProject));
+        mojo.setPluginContext(new ConcurrentHashMap<>());
+        when(mavenSession.getPluginContext(any(), eq(mavenProject))).thenReturn(mojo.getPluginContext());
     }
 
     @Test
